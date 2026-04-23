@@ -1,0 +1,10 @@
+C:\Users\HP\source\repos\WF_Do_An\bin\Debug\WF_Do_An.exe.config
+C:\Users\HP\source\repos\WF_Do_An\bin\Debug\WF_Do_An.exe
+C:\Users\HP\source\repos\WF_Do_An\bin\Debug\WF_Do_An.pdb
+C:\Users\HP\source\repos\WF_Do_An\obj\Debug\WF_Do_An.csproj.AssemblyReference.cache
+C:\Users\HP\source\repos\WF_Do_An\obj\Debug\WF_Do_An.Form1.resources
+C:\Users\HP\source\repos\WF_Do_An\obj\Debug\WF_Do_An.Properties.Resources.resources
+C:\Users\HP\source\repos\WF_Do_An\obj\Debug\WF_Do_An.csproj.GenerateResource.cache
+C:\Users\HP\source\repos\WF_Do_An\obj\Debug\WF_Do_An.csproj.CoreCompileInputs.cache
+C:\Users\HP\source\repos\WF_Do_An\obj\Debug\WF_Do_An.exe
+C:\Users\HP\source\repos\WF_Do_An\obj\Debug\WF_Do_An.pdb
