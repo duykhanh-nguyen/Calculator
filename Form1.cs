@@ -67,8 +67,7 @@ namespace WF_Do_An
             }
             else if (value == "⌫")
             {
-                if (!justCalculated)
-                    pheptinh.Text = Solve.BackspaceHelper.Backspace(pheptinh.Text);
+                pheptinh.Text = BackspaceHelper.Backspace(pheptinh.Text);
             }
             else if (value == "=")
             {
