@@ -7,7 +7,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Drawing.Drawing2D;
+using static WF_Do_An.Solve;
+
 
 namespace WF_Do_An
 {
@@ -20,17 +21,10 @@ namespace WF_Do_An
         }
         private void Form1_Load(object sender, EventArgs e)
         {
-            foreach (Control c in tableLayoutPanel1.Controls)
-            {
-                if (c is Button btn)
-                {
-                    btn.FlatStyle = FlatStyle.Flat;
-                    btn.FlatAppearance.BorderSize = 0;
-                    RoundButton(btn, 20); 
-                }
-            }
+            pictureHistory.SizeMode = PictureBoxSizeMode.Zoom; 
+            pictureHistory.BackColor = Color.Transparent;      
+            pictureHistory.Image = Properties.Resources.clockIcon;
         }
-
         private void label1_Click(object sender, EventArgs e)
         {
 
@@ -40,65 +34,151 @@ namespace WF_Do_An
         {
 
         }
-        private void RoundButton(Button btn, int radius = 20)
-        {
-            GraphicsPath path = new GraphicsPath();
-            Rectangle rect = new Rectangle(0, 0, btn.Width, btn.Height);
 
-            path.AddArc(rect.X, rect.Y, radius, radius, 180, 90);
-            path.AddArc(rect.Right - radius, rect.Y, radius, radius, 270, 90);
-            path.AddArc(rect.Right - radius, rect.Bottom - radius, radius, radius, 0, 90);
-            path.AddArc(rect.X, rect.Bottom - radius, radius, radius, 90, 90);
-            path.CloseFigure();
 
-            btn.Region = new Region(path);
-        }
         private bool justCalculated = false;
+        bool isError = false;
         private void Btn_Click(object sender, EventArgs e)
         {
             Button btn = sender as Button;
             string value = btn.Text;
 
-            if (value == "C")
+            if (value == "AC")
             {
                 pheptinh.Text = "";
-                ketqua.Text = "";
+                ketqua.Text = "0";
                 justCalculated = false;
+                Solve.History.Clear();
+                listHistory.Items.Clear();
+                return;
+            }
+            if (isError)
+            {
+                ketqua.Text = ""; 
+                pheptinh.Text = "";
+                isError = false;
+            }
+            else if (value == "CE")
+            {
+                pheptinh.Text = "";
+                ketqua.Text = "0";
+                justCalculated = false;
+                return;
             }
             else if (value == "⌫")
             {
-                if (!justCalculated && pheptinh.Text.Length > 0)
-                    pheptinh.Text = pheptinh.Text.Substring(0, pheptinh.Text.Length - 1);
+                if (!justCalculated)
+                    pheptinh.Text = Solve.BackspaceHelper.Backspace(pheptinh.Text);
             }
             else if (value == "=")
             {
-                try
+                string result = Solve.ResultString(pheptinh.Text);
+
+            
+                if (result == "Lỗi" || result == "Error"
+                    || result == "Không thể chia 0"
+                    || result == "Căn âm")
                 {
-                    double result = Solve.Result(pheptinh.Text);
-                    ketqua.Text = result.ToString();
-                    justCalculated = true; 
+                    ketqua.Text = result;
+                    justCalculated = true;
+                    isError = true;
                 }
-                catch
+                else
                 {
-                    ketqua.Text = "Error";
+                    ketqua.Text = result;
+                    justCalculated = true;
+                    UpdateHistory();
                 }
             }
+
             else
             {
-                
+
                 if (justCalculated)
                 {
                     pheptinh.Text = ketqua.Text;
                     justCalculated = false;
                 }
 
-              
+
                 if (value == "×") value = "*";
                 else if (value == "÷") value = "/";
                 else if (value == "−") value = "-";
 
+                if (value == "1/x")
+                {
+                    if (pheptinh.Text.Length == 0 || justCalculated)
+                    {
+                        pheptinh.Text += "1/(";
+                    }
+                    else
+                    {
+                        pheptinh.Text = "1/(" + pheptinh.Text + ")";
+                    }
+
+                    justCalculated = false;
+                    return;
+                }
+
+                if (value == "^2")
+                {
+                    if (pheptinh.Text.Length > 0)
+                    {
+                        pheptinh.Text = "(" + pheptinh.Text + ")^2";
+                    }
+                    return;
+                }
+                if (value == "!")
+                {
+                    if (pheptinh.Text.Length > 0)
+                    {
+                        pheptinh.Text += "!";
+                    }
+                    return;
+                }
+
                 pheptinh.Text += value;
+            }
+        }
+        private void UpdateHistory()
+        {
+            listHistory.Items.Clear();
+
+            for (int i = 0; i < Solve.History.Count; i++)
+            {
+                listHistory.Items.Add(Solve.History[i]);
+            }
+        }
+
+        private void button19_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button17_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pictureBox1_Click(object sender, EventArgs e)
+        {
+            listHistory.Visible = !listHistory.Visible;
+        }
+        private void listHistory_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (listHistory.SelectedItem != null)
+            {
+                string item = listHistory.SelectedItem.ToString();
+                string[] parts = item.Split('=');
+
+                if (parts.Length >= 1)
+                {
+                    pheptinh.Text = parts[0].Trim();
+                    ketqua.Text = "";
+                    justCalculated = false;
+                }
             }
         }
     }
 }
+

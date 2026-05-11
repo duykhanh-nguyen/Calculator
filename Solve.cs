@@ -8,14 +8,19 @@ namespace WF_Do_An
 {
     internal class Solve
     {
-        
+
         public static List<string> History = new List<string>();
+        public static int MaxHistory = 10;
         public static double Ans = 0;
 
         public static string Input(string input)
         {
             input = input.Replace(" ", "");
             input = input.Replace("Ans", "A");
+
+            input = input.Replace("×", "*");
+            input = input.Replace("÷", "/");
+
             input = NormalizeUnaryMinus(input);
             return input;
         }
@@ -72,7 +77,7 @@ namespace WF_Do_An
         static int Priority(char op)
         {
             if (op == '+' || op == '-') return 1;
-            if (op == '*' || op == '/') return 2;
+            if (op == '*' || op == '/' || op == '÷') return 2;
             if (op == '^') return 3;
             if (op == '!' || op == '%' || op == '√') return 4;
             return 0;
@@ -80,7 +85,7 @@ namespace WF_Do_An
 
         static bool IsOperator(char c)
         {
-            return (c == '+' || c == '-' || c == '*' || c == '/' || c == '^' || c == '!' || c == '%' || c == '√');
+            return (c == '+' || c == '-' || c == '*' || c == '×' || c == '/' || c == '÷' || c == '^' || c == '!' || c == '%' || c == '√');
         }
 
         public static string InfixToPostfix(string infix)
@@ -259,8 +264,8 @@ namespace WF_Do_An
 
                         if (c == '+') kq = a + b;
                         if (c == '-') kq = a - b;
-                        if (c == '*') kq = a * b;
-                        if (c == '/')
+                        if (c == '*' || c == '×') kq = a * b;
+                        if (c == '/' || c == '÷')
                         {
                             if (b == 0)
                             {
@@ -296,6 +301,33 @@ namespace WF_Do_An
             }
 
             return TinhPostfix(postfix);
+        }
+
+        public static string ResultString(string infix)
+        {
+            double result = Result(infix);
+
+            if (double.IsNaN(result))
+            {
+                if (infix.Contains("/0") || infix.Contains("÷0"))
+                    return "Không thể chia 0";
+
+                if (infix.Contains("√-"))
+                    return "Căn âm";
+
+                return "Lỗi";
+            }
+
+            string resultStr = result.ToString("0.########");
+
+            History.Add(infix + " = " + resultStr);
+
+            if (History.Count > MaxHistory)
+            {
+                History.RemoveAt(0);
+            }
+
+            return resultStr;
         }
 
         static double Factorial(int n)
